@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>2D Car Racing Game</title>
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        overflow: hidden;
+    }
+
+    #gameArea {
+        width: 400px;
+        height: 600px;
+        background: #444;
+        margin: auto;
+        position: relative;
+        overflow: hidden;
+        border: 3px solid #222;
+    }
+
+    .car {
+        width: 50px;
+        height: 80px;
+        background: red;
+        position: absolute;
+        bottom: 20px;
+        left: 175px;
+        border-radius: 5px;
+    }
+
+    .obstacle {
+        width: 50px;
+        height: 80px;
+        background: yellow;
+        position: absolute;
+        top: -100px;
+    }
+
+    .roadLine {
+        width: 10px;
+        height: 80px;
+        background: white;
+        position: absolute;
+        left: 195px;
+    }
+
+    #nitroBar {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        height: 20px;
+        width: 150px;
+        background: rgb(70, 70, 70);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    #nitroLevel {
+        height: 100%;
+        width: 100%;
+        background: rgb(0, 150, 255);
+        transition: width 0.1s;
+    }
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+    <div id="nitroBar"><div id="nitroLevel"></div></div>
+    <div id="playerCar" class="car"></div>
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const playerCar = document.getElementById("playerCar");
+const nitroLevel = document.getElementById("nitroLevel");
+
+let speed = 5;
+let nitro = 100;
+let isNitroActive = false;
+
+let keys = { ArrowLeft: false, ArrowRight: false, ArrowUp: false };
+
+// Key listeners
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Place road lines
+let lines = [];
+for (let i = 0; i < 5; i++) {
+    let line = document.createElement("div");
+    line.classList.add("roadLine");
+    line.style.top = i * 120 + "px";
+    gameArea.appendChild(line);
+    lines.push(line);
+}
+
+function update() {
+    // Car movement
+    let left = parseInt(window.getComputedStyle(playerCar).left);
+    if (keys.ArrowLeft && left > 0) left -= 5;
+    if (keys.ArrowRight && left < 350) left += 5;
+    playerCar.style.left = left + "px";
+
+    // Nitro boost
+    if (keys.ArrowUp && nitro > 0) {
+        speed = 10;
+        nitro -= 1;
+        nitroLevel.style.width = nitro + "%";
+    } else {
+        speed = 5;
+        if (nitro < 100) nitro += 0.3; // slow recharge
+        nitroLevel.style.width = nitro + "%";
+    }
+
+    // Move road lines
+    lines.forEach(line => {
+        let top = parseInt(line.style.top);
+        top += speed;
+        if (top > 600) top = -100;
+        line.style.top = top + "px";
+    });
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
